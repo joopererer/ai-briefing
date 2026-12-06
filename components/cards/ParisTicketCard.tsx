@@ -42,21 +42,23 @@ export const ParisTicketCard: React.FC<Props> = ({ item, dateLabel }) => {
                     {item.title}
                 </h2>
 
-                {/* 时间与地点栏 */}
-                <div className="space-y-2 text-xs text-slate-300 bg-white/5 rounded-xl p-3 border border-white/10">
-                    {item.meta?.date && (
-                        <div className="flex items-start gap-2">
-                            <Calendar className="w-3.5 h-3.5 text-amber-300 shrink-0 mt-0.5" />
-                            <span>{item.meta.date}</span>
-                        </div>
-                    )}
-                    {item.meta?.location && (
-                        <div className="flex items-start gap-2">
-                            <MapPin className="w-3.5 h-3.5 text-amber-300 shrink-0 mt-0.5" />
-                            <span>{item.meta.location}</span>
-                        </div>
-                    )}
-                </div>
+                {/* 时间与地点栏（仅一层容器，有数据时才渲染） */}
+                {(item.meta?.date || item.meta?.location) && (
+                    <div className="space-y-2 text-xs text-slate-300 bg-white/5 rounded-xl p-3 border border-white/10">
+                        {item.meta?.date && (
+                            <div className="flex items-start gap-2">
+                                <Calendar className="w-3.5 h-3.5 text-amber-300 shrink-0 mt-0.5" />
+                                <span>{item.meta.date}</span>
+                            </div>
+                        )}
+                        {item.meta?.location && (
+                            <div className="flex items-start gap-2">
+                                <MapPin className="w-3.5 h-3.5 text-amber-300 shrink-0 mt-0.5" />
+                                <span>{item.meta.location}</span>
+                            </div>
+                        )}
+                    </div>
+                )}
             </div>
 
             {/* 票根虚线撕口 */}
