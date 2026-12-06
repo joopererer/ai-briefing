@@ -1,17 +1,25 @@
 import { NextResponse } from 'next/server';
 import { getSupabaseAdmin } from '@/lib/supabase';
+import { parseBriefing } from '@/lib/parseBriefing';
 import { ParsedBriefing } from '@/types/briefing';
 
 export async function POST(req: Request) {
     try {
-        const { secret, data }: { secret: string; data: ParsedBriefing } = await req.json();
+        const body: {
+            secret: string;
+            data?: ParsedBriefing;
+            rawText?: string;
+        } = await req.json();
 
-        if (!process.env.PUBLISH_SECRET || secret !== process.env.PUBLISH_SECRET) {
+        if (!process.env.PUBLISH_SECRET || body.secret !== process.env.PUBLISH_SECRET) {
             return NextResponse.json({ error: '发布口令错误' }, { status: 401 });
         }
 
+        // 如果传的是 rawText（来自插件/Webhook），直接在服务端解析
+        const data = body.data ?? (body.rawText ? parseBriefing(body.rawText) : null);
+
         if (!data?.date || !data?.items?.length) {
-            return NextResponse.json({ error: '缺少日期或资讯条目' }, { status: 400 });
+            return NextResponse.json({ error: '未解析出有效日期或资讯条目' }, { status: 400 });
         }
 
         const supabaseAdmin = getSupabaseAdmin();
