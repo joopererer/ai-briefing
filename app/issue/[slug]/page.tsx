@@ -2,7 +2,8 @@ import React from 'react';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { supabase } from '@/lib/supabase';
-import { BriefingItem, CategoryKey } from '@/types/briefing';
+import { BriefingItem, CategoryKey, ParsedBriefing } from '@/types/briefing';
+import { ShareCardTrigger } from '@/components/ShareCardTrigger';
 
 const SECTION_META: Array<{ key: CategoryKey; label: string; shortLabel: string }> = [
     { key: 'tech', label: '💻 科技', shortLabel: '💻 科技' },
@@ -42,6 +43,17 @@ export default async function IssuePage({
         ...sec,
         items: allItems.filter((i) => i.category === sec.key),
     })).filter((sec) => sec.items.length > 0);
+
+    // 组装一份给头版卡片用的 parsedForFront
+    const parsedForFront: ParsedBriefing = {
+        edition: issue.edition,
+        title: issue.title,
+        date: issue.date,
+        weekday: issue.weekday ?? '',
+        timeWindow: issue.time_window ?? '',
+        highlights: Array.isArray(issue.highlights) ? issue.highlights : [],
+        items: allItems,
+    };
 
     return (
         <main className="min-h-screen bg-[#FAF8F5] text-slate-900">
@@ -99,9 +111,17 @@ export default async function IssuePage({
                             id="highlights"
                             className="scroll-mt-16 lg:scroll-mt-10 bg-white p-6 rounded-2xl border border-stone-200 shadow-xs"
                         >
-                            <h2 className="text-xs font-bold uppercase tracking-widest text-amber-800 mb-4">
-                                今日要点
-                            </h2>
+                            <div className="flex items-center justify-between mb-4">
+                                <h2 className="text-xs font-bold uppercase tracking-widest text-amber-800">
+                                    今日要点
+                                </h2>
+                                <ShareCardTrigger
+                                    type="front"
+                                    issueData={parsedForFront}
+                                    dateLabel={issue.date}
+                                    slug={issue.slug}
+                                />
+                            </div>
                             <ol className="space-y-3">
                                 {issue.highlights.map((hl: string, i: number) => (
                                     <li key={i} className="flex gap-3 text-[15px] leading-relaxed">
@@ -154,22 +174,30 @@ export default async function IssuePage({
                                         )}
 
                                         {item.sources?.length > 0 && (
-                                            <div className="pt-1 flex flex-wrap gap-2 text-xs text-slate-400">
-                                                {item.sources.map((s, idx) =>
-                                                    s.url ? (
-                                                        <a
-                                                            key={idx}
-                                                            href={s.url}
-                                                            target="_blank"
-                                                            rel="noopener noreferrer"
-                                                            className="underline hover:text-slate-700"
-                                                        >
-                                                            {s.name}
-                                                        </a>
-                                                    ) : (
-                                                        <span key={idx}>{s.name}</span>
-                                                    )
-                                                )}
+                                            <div className="pt-2 flex items-center justify-between gap-2 border-t border-stone-100">
+                                                <div className="flex flex-wrap gap-2 text-xs text-slate-400">
+                                                    {item.sources?.map((s, idx) =>
+                                                        s.url ? (
+                                                            <a
+                                                                key={idx}
+                                                                href={s.url}
+                                                                target="_blank"
+                                                                rel="noopener noreferrer"
+                                                                className="underline hover:text-slate-700"
+                                                            >
+                                                                {s.name}
+                                                            </a>
+                                                        ) : (
+                                                            <span key={idx}>{s.name}</span>
+                                                        )
+                                                    )}
+                                                </div>
+                                                <ShareCardTrigger
+                                                    type="item"
+                                                    item={item}
+                                                    dateLabel={issue.date}
+                                                    slug={issue.slug}
+                                                />
                                             </div>
                                         )}
                                     </div>

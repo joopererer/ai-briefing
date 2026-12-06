@@ -1,0 +1,19 @@
+{
+  "manifest_version": 3,
+  "name": "AI 早晚报 · Claude 一键同步",
+  "version": "1.0.0",
+  "description": "在 claude.ai 一键将最新生成的早晚报同步到个人早晚报站点",
+  "permissions": ["storage"],
+  "host_permissions": [
+    "https://ai-briefing-ecru.vercel.app/*"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "content_scripts": [
+    {
+      "matches": ["https://claude.ai/*"],
+      "js": ["content.js"]
+    }
+  ]
+}
